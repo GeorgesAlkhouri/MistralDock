@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Literal
 
 from mistralai.extra import response_format_from_pydantic_model
-from pydantic import ConfigDict, create_model
+from pydantic import ConfigDict, Field, create_model
 
 from mistraldock.services.validation import TITLE_MAX_LENGTH, TITLE_MIN_LENGTH
 
@@ -21,7 +21,7 @@ def metadata_response_format(vocabulary: list[str]) -> Any:
     metadata_model = create_model(
         "PaperlessDocumentMetadata",
         __config__=ConfigDict(extra="forbid"),
-        title=(str, ...),
+        title=(str, Field(min_length=TITLE_MIN_LENGTH, max_length=TITLE_MAX_LENGTH)),
         created=(str | None, ...),
         tags=(list[tag_type], ...),
     )
