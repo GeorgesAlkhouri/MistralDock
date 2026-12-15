@@ -23,6 +23,8 @@ _GENERIC_TITLES = frozenset(
     }
 )
 _MIN_DOCUMENT_DATE = date(1900, 1, 1)
+TITLE_MIN_LENGTH = 5
+TITLE_MAX_LENGTH = 128
 
 
 class MetadataValidationError(ValueError):
@@ -80,8 +82,10 @@ def _validate_title(title: str, original_filename: str) -> str:
     if "\n" in title or "\r" in title or any(character.isspace() and character not in " \t" for character in title):
         raise MetadataValidationError("title must not contain line breaks or control whitespace")
     normalized = " ".join(title.split())
-    if not 5 <= len(normalized) <= 128:
-        raise MetadataValidationError("title must contain between 5 and 128 characters")
+    if not TITLE_MIN_LENGTH <= len(normalized) <= TITLE_MAX_LENGTH:
+        raise MetadataValidationError(
+            f"title must contain between {TITLE_MIN_LENGTH} and {TITLE_MAX_LENGTH} characters"
+        )
     if not any(character.isalnum() for character in normalized):
         raise MetadataValidationError("title must contain an alphanumeric character")
     if normalized.casefold() in _GENERIC_TITLES:
