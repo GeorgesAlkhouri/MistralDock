@@ -9,9 +9,10 @@ from pydantic import ConfigDict, Field, create_model
 
 from mistraldock.services.validation import TITLE_MAX_LENGTH, TITLE_MIN_LENGTH
 
+_TITLE_LANGUAGE_RULE = "title: write it in the language of the document; do not translate it."
 _TITLE_LENGTH_RULE = (
-    f"title muss {TITLE_MIN_LENGTH} bis {TITLE_MAX_LENGTH} Zeichen lang sein, möglichst unter 80; "
-    "ein Titel außerhalb dieser Grenzen wird verworfen."
+    f"title must be {TITLE_MIN_LENGTH} to {TITLE_MAX_LENGTH} characters long, ideally under 80; "
+    "a title outside these bounds is rejected."
 )
 
 
@@ -31,12 +32,13 @@ def metadata_response_format(vocabulary: list[str]) -> Any:
 def annotation_prompt(vocabulary: list[str]) -> str:
     return "\n".join(
         [
-            "Extrahiere ausschließlich title, created und tags als JSON nach dem vorgegebenen Schema.",
-            "title: kurzer archivtauglicher Titel aus dem Inhalt; nutze Absender/Organisation, Dokumentart und Zeitraum/Gegenstand; übernimm keine generische Überschrift wie 'Ihre Rechnung'.",
+            "Extract only title, created and tags as JSON matching the given schema.",
+            "title: short, archive-ready title derived from the content; use sender/organization, document type and period/subject; do not copy a generic heading such as 'Ihre Rechnung'.",
+            _TITLE_LANGUAGE_RULE,
             _TITLE_LENGTH_RULE,
-            "created: fachliches Ausstellungs-, Rechnungs-, Vertrags- oder vergleichbares Dokumentdatum als YYYY-MM-DD; nie Scan-, Upload- oder Verarbeitungsdatum; bei Unsicherheit null.",
-            "tags: null, ein oder mehrere fachlich passende Namen ausschließlich aus der erlaubten Liste; erfinde keine Namen.",
-            f"Erlaubte Paperless-Tags: {vocabulary!r}",
+            "created: the document's business date (issue, invoice, contract or similar) as YYYY-MM-DD; never the scan, upload or processing date; null if uncertain.",
+            "tags: zero, one or more matching names taken only from the allowed list; never invent names.",
+            f"Allowed Paperless tags: {vocabulary!r}",
         ]
     )
 
@@ -44,10 +46,11 @@ def annotation_prompt(vocabulary: list[str]) -> str:
 def consolidation_prompt(vocabulary: list[str]) -> str:
     return "\n".join(
         [
-            "Konsolidiere die geordneten Metadatenkandidaten von Teilen eines einzelnen Dokuments.",
-            "Gib ausschließlich title, created und tags im vorgegebenen JSON-Schema zurück.",
-            "Wähle einen dokumentweiten archivtauglichen Titel, ein fachliches Datum oder null, und nur passende Tags aus der erlaubten Liste.",
+            "Consolidate the ordered metadata candidates from parts of a single document.",
+            "Return only title, created and tags in the given JSON schema.",
+            "Choose one archive-ready title for the whole document, a business date or null, and only matching tags from the allowed list.",
+            _TITLE_LANGUAGE_RULE,
             _TITLE_LENGTH_RULE,
-            f"Erlaubte Paperless-Tags: {vocabulary!r}",
+            f"Allowed Paperless tags: {vocabulary!r}",
         ]
     )

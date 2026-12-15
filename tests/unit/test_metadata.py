@@ -23,4 +23,11 @@ def test_response_schema_limits_title_to_the_validated_length() -> None:
 
 @pytest.mark.parametrize("prompt", [annotation_prompt, consolidation_prompt])
 def test_prompts_state_the_validated_title_length(prompt: Callable[[list[str]], str]) -> None:
-    assert f"{TITLE_MIN_LENGTH} bis {TITLE_MAX_LENGTH} Zeichen" in prompt(["Telekommunikation"])
+    assert f"{TITLE_MIN_LENGTH} to {TITLE_MAX_LENGTH} characters" in prompt(["Telekommunikation"])
+
+
+@pytest.mark.parametrize("prompt", [annotation_prompt, consolidation_prompt])
+def test_prompts_keep_the_title_in_the_document_language(
+    prompt: Callable[[list[str]], str],
+) -> None:
+    assert "language of the document; do not translate" in prompt(["Telekommunikation"])
